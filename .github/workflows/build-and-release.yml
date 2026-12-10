@@ -1,0 +1,122 @@
+name: build-and-release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.50.2'
+
+jobs:
+  # Android：顺带跑静态分析与全部测试（Linux 是本地验证过的环境）
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: 同步共享资产（拼音词典）
+        run: ./tool/sync_assets.sh
+
+      - name: 安装依赖
+        run: flutter pub get
+
+      - name: 静态分析
+        run: flutter analyze
+
+      - name: 测试（core + 客户端 + 端到端冒烟）
+        run: |
+          (cd packages/core && dart test)
+          flutter test
+
+      - name: 构建 APK
+        run: flutter build apk --release
+
+      - name: 重命名产物
+        run: mv build/app/outputs/flutter-apk/app-release.apk stdy-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stdy-android
+          path: stdy-android.apk
+          if-no-files-found: error
+
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: 同步共享资产（拼音词典）
+        shell: bash
+        run: ./tool/sync_assets.sh
+
+      - name: 安装依赖
+        run: flutter pub get
+
+      - name: 构建 Windows 桌面版
+        run: flutter build windows --release
+
+      - name: 打包为 zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath stdy-windows-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stdy-windows-x64
+          path: stdy-windows-x64.zip
+          if-no-files-found: error
+
+  release:
+    name: 发布 pre-release
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          prerelease: true
+          draft: false
+          files: |
+            dist/stdy-windows-x64.zip
+            dist/stdy-android.apk
+          body: |
+            自动构建的预发布版本（${{ github.ref_name }}）。
+
+            ### 下载
+            - **Windows**：解压 `stdy-windows-x64.zip` 后运行 `recite_app.exe`（需与同目录的 DLL 和 `data/` 一起使用）
+            - **Android**：安装 `stdy-android.apk`
+
+            ### 已知限制
+            - APK 未做正式签名（使用调试签名），仅用于安装试用，不能上架应用商店
+            - 拼音词典已内置，离线可用
+            - 详见仓库 README

@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "note": "Dart 与鸿蒙 ArkTS 共用的判分测试向量。accuracy 允许误差 1e-3。",
+  "cases": [
+    {
+      "name": "zh_replace_homophone",
+      "lang": "zh",
+      "mode": "practice",
+      "ref": "床前明月光",
+      "ans": "床前名月光",
+      "expect": {
+        "accuracy": 0.88,
+        "exact": false,
+        "examScore": 0,
+        "ops": [
+          {"kind": "equal", "ref": [0, 2], "ans": [0, 2]},
+          {"kind": "replace", "ref": [2, 3], "ans": [2, 3]},
+          {"kind": "equal", "ref": [3, 5], "ans": [3, 5]}
+        ],
+        "pinyin": {"2": {"pinyin": "míng", "note": "同音"}}
+      }
+    },
+    {
+      "name": "zh_delete",
+      "lang": "zh",
+      "mode": "practice",
+      "ref": "疑是地上霜",
+      "ans": "疑是地上",
+      "expect": {
+        "accuracy": 0.8,
+        "exact": false,
+        "ops": [
+          {"kind": "equal", "ref": [0, 4], "ans": [0, 4]},
+          {"kind": "delete", "ref": [4, 5], "ans": [4, 4]}
+        ]
+      }
+    },
+    {
+      "name": "zh_insert",
+      "lang": "zh",
+      "mode": "practice",
+      "ref": "举头望明月",
+      "ans": "举头望明明月",
+      "expect": {
+        "accuracy": 0.8,
+        "exact": false,
+        "ops": [
+          {"kind": "equal", "ref": [0, 3], "ans": [0, 3]},
+          {"kind": "insert", "ref": [3, 3], "ans": [3, 4]},
+          {"kind": "equal", "ref": [3, 5], "ans": [4, 6]}
+        ]
+      }
+    },
+    {
+      "name": "zh_exam_strict_homophone",
+      "lang": "zh",
+      "mode": "exam",
+      "ref": "床前明月光",
+      "ans": "床前名月光",
+      "expect": {
+        "accuracy": 0.8,
+        "exact": false,
+        "examScore": 0
+      }
+    },
+    {
+      "name": "zh_exam_reorder",
+      "lang": "zh",
+      "mode": "exam",
+      "ref": "床前明月光",
+      "ans": "月光床前明",
+      "expect": {
+        "exact": false,
+        "examScore": 0
+      }
+    },
+    {
+      "name": "zh_halfwidth_punct_normalized",
+      "lang": "zh",
+      "mode": "exam",
+      "ref": "床前明月光，疑是地上霜。",
+      "ans": "床前明月光,疑是地上霜.",
+      "expect": {
+        "exact": true,
+        "examScore": 1
+      }
+    },
+    {
+      "name": "zh_variant_hit",
+      "lang": "zh",
+      "mode": "exam",
+      "ref": "床前明月光",
+      "ans": "床前看月光",
+      "variants": ["床前看月光"],
+      "expect": {
+        "exact": true,
+        "examScore": 1,
+        "variantIndex": 1
+      }
+    },
+    {
+      "name": "en_spelling",
+      "lang": "en",
+      "mode": "practice",
+      "ref": "The quick brown fox",
+      "ans": "The qiuck brown fox",
+      "expect": {
+        "accuracy": 0.7826,
+        "exact": false,
+        "ops": [
+          {"kind": "equal", "ref": [0, 2], "ans": [0, 2]},
+          {"kind": "replace", "ref": [2, 3], "ans": [2, 3]},
+          {"kind": "equal", "ref": [3, 7], "ans": [3, 7]}
+        ]
+      }
+    },
+    {
+      "name": "en_case_only",
+      "lang": "en",
+      "mode": "practice",
+      "ref": "Hello world",
+      "ans": "hello world",
+      "expect": {
+        "accuracy": 0.8182,
+        "exact": false
+      }
+    },
+    {
+      "name": "en_punct_missing",
+      "lang": "en",
+      "mode": "practice",
+      "ref": "Hello, world!",
+      "ans": "Hello world",
+      "expect": {
+        "accuracy": 0.7857,
+        "exact": false
+      }
+    },
+    {
+      "name": "en_exam_case_strict",
+      "lang": "en",
+      "mode": "exam",
+      "ref": "Hello world",
+      "ans": "hello world",
+      "expect": {
+        "exact": false,
+        "examScore": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+name: recite_app
+description: 高中长篇文言文与英语课文背书软件（Flutter：Android + Windows）
+publish_to: 'none'
+version: 0.0.1+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.5.0
+  recite_core:
+    path: packages/core
+  sqflite: ^2.3.0
+  sqflite_common_ffi: ^2.3.0
+  path: ^1.8.0
+  path_provider: ^2.1.0
+  http: ^1.1.0
+  uuid: ^4.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    # 拼音词典。权威副本在 packages/core/assets/（core 测试与鸿蒙端读它），
+    # 由 tool/sync_assets.sh 复制到这里。
+    - assets/pinyin_dict.json
